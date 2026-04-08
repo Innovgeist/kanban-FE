@@ -5,12 +5,12 @@ import {
   Group,
   Text,
   Menu,
-  Avatar,
   UnstyledButton,
   rem,
 } from "@mantine/core";
 import { IconLogout, IconUser, IconChevronDown } from "@tabler/icons-react";
 import { useAuthStore } from "../../store";
+import { UserAvatar } from "../common/UserAvatar";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -23,15 +23,6 @@ export function AppLayout({ children }: AppLayoutProps) {
   const handleLogout = async () => {
     await logout();
     navigate("/login");
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
   };
 
   return (
@@ -64,18 +55,15 @@ export function AppLayout({ children }: AppLayoutProps) {
             <Menu shadow="md" width={200} position="bottom-end">
               <Menu.Target>
                 <UnstyledButton className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition-colors">
-                  <Avatar
-                    src={user?.avatarUrl || undefined} // ✅ Google image
+                  <UserAvatar
+                    avatarUrl={user?.avatarUrl}
+                    name={user?.name}
+                    email={user?.email}
                     color="blue"
                     radius="xl"
                     size="sm"
-                  >
-                    {user?.name ? (
-                      getInitials(user.name)
-                    ) : (
-                      <IconUser size={16} />
-                    )}
-                  </Avatar>
+                    fallbackIcon={<IconUser size={16} />}
+                  />
 
                   <div className="hidden sm:block">
                     <Text size="sm" fw={500}>

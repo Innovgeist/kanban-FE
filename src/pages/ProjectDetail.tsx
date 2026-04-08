@@ -17,7 +17,6 @@
     Loader,
     Center,
     Alert,
-    Avatar,
     ActionIcon,
     Table,
     Menu,
@@ -39,6 +38,7 @@
   } from '@tabler/icons-react';
   import { useAuthStore, useProjectStore, useBoardStore } from '../store';
   import { AppLayout } from '../components/layout/AppLayout';
+  import { UserAvatar } from '../components/common/UserAvatar';
   import type { ProjectRole, AddMemberResponse } from '../types';
   import { notifications } from '@mantine/notifications';
 
@@ -266,15 +266,6 @@
       } finally {
         setActionLoading(false);
       }
-    };
-
-    const getInitials = (name: string) => {
-      return name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2);
     };
 
     if (isLoading && !currentProject) {
@@ -507,9 +498,14 @@
                         <Table.Tr key={member._id}>
                           <Table.Td>
                             <Group gap="sm">
-                              <Avatar color="blue" radius="xl" size="sm">
-                                {getInitials(member.userId.name)}
-                              </Avatar>
+                              <UserAvatar
+                                avatarUrl={member.userId.avatarUrl}
+                                name={member.userId.name}
+                                email={member.userId.email}
+                                color="blue"
+                                radius="xl"
+                                size="sm"
+                              />
                               <div>
                                 <Text size="sm" fw={500}>
                                   {member.userId.name}

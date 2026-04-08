@@ -74,6 +74,9 @@ export interface Card {
   priority?: CardPriority;
   expectedDeliveryDate?: string | null; // ISO 8601 date string
   assignedTo?: User[]; // Array of assigned users
+  reviewerId?: User | string | null;
+  reviewRequestedAt?: string | null;
+  reviewRequestEmailSentAt?: string | null;
   order: number;
   isHidden: boolean;
   createdBy: User;
@@ -167,6 +170,7 @@ export interface CreateCardRequest {
   priority?: CardPriority;
   expectedDeliveryDate?: string | null; // ISO 8601 date string
   assignedTo?: string[]; // Array of user IDs
+  reviewerId?: string;
 }
 
 export interface MoveCardRequest {
@@ -199,4 +203,5 @@ export interface UpdateCardRequest {
   priority?: CardPriority | null; // Can be null to reset to default
   expectedDeliveryDate?: string | null; // ISO 8601 date string, can be null to remove
   assignedTo?: string[]; // Array of user IDs, empty array to remove all
+  reviewerId?: string;
 }
