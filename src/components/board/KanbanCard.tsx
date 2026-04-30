@@ -19,8 +19,9 @@ import {
   MultiSelect,
   Tooltip,
   HoverCard,
+  Divider,
 } from "@mantine/core";
-import { IconCalendar, IconAlertCircle } from "@tabler/icons-react";
+import { IconCalendar, IconAlertCircle, IconUserCheck, IconMailCheck } from "@tabler/icons-react";
 import { useForm } from "@mantine/form";
 import {
   IconGripVertical,
@@ -31,6 +32,7 @@ import {
 import type { Card, CardPriority } from "../../types";
 import { useBoardStore, useProjectStore } from "../../store";
 import { notifications } from "@mantine/notifications";
+import { UserAvatar } from "../common/UserAvatar";
 
 interface KanbanCardProps {
   card: Card;
@@ -52,6 +54,18 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
     label: member.userId.name || member.userId.email,
   }));
 
+  const getReviewerIdValue = (reviewer: Card["reviewerId"]) => {
+    if (!reviewer) return null;
+    return typeof reviewer === "string" ? reviewer : reviewer._id;
+  };
+
+  const getReviewerUser = (reviewer: Card["reviewerId"]) => {
+    if (!reviewer) return null;
+    if (typeof reviewer !== "string") return reviewer;
+    return members.find((member) => member.userId._id === reviewer)?.userId ?? null;
+  };
+
+  const reviewer = getReviewerUser(card.reviewerId);
   const cardForm = useForm({
     initialValues: {
       title: card.title,
@@ -61,6 +75,7 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
         ? new Date(card.expectedDeliveryDate)
         : (null as Date | null),
       assignedTo: (card.assignedTo || []).map((user) => user._id),
+      reviewerId: getReviewerIdValue(card.reviewerId),
     },
     validate: {
       title: (value) =>
@@ -153,6 +168,7 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
     priority: CardPriority;
     expectedDeliveryDate: Date | null;
     assignedTo: string[];
+    reviewerId: string | null;
   }) => {
     setActionLoading(true);
     try {
@@ -164,6 +180,7 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
           ? values.expectedDeliveryDate.toISOString()
           : null,
         assignedTo: values.assignedTo,
+        reviewerId: values.reviewerId || undefined,
       });
       setEditModalOpen(false);
       notifications.show({
@@ -288,6 +305,7 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
                             assignedTo: (card.assignedTo || []).map(
                               (user) => user._id,
                             ),
+                            reviewerId: getReviewerIdValue(card.reviewerId),
                           });
                           setEditModalOpen(true);
                         }}
@@ -322,6 +340,46 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
                 <Text size="xs" c="dimmed" lineClamp={2} mb="xs">
                   {card.description}
                 </Text>
+              )}
+
+              {reviewer && (
+                <Group gap={6} mb="xs">
+                  <IconUserCheck size={13} className="text-emerald-600" />
+                  <Text size="xs" c="dimmed">
+                    Reviewer:
+                  </Text>
+                  <Tooltip
+                    label={reviewer.name || reviewer.email}
+                    withinPortal
+                    zIndex={9999999}
+                    position="top"
+                    withArrow
+                  >
+                    <Group gap={4} wrap="nowrap">
+                      <UserAvatar
+                        avatarUrl={reviewer.avatarUrl}
+                        name={reviewer.name}
+                        email={reviewer.email}
+                        size="xs"
+                        radius="xl"
+                      />
+                      <Text size="xs" fw={500} lineClamp={1}>
+                        {reviewer.name || reviewer.email}
+                      </Text>
+                    </Group>
+                  </Tooltip>
+                  {card.reviewRequestEmailSentAt && (
+                    <Tooltip
+                      label={`Review email sent ${formatCreatedDate(card.reviewRequestEmailSentAt)}`}
+                      withinPortal
+                      zIndex={9999999}
+                      position="top"
+                      withArrow
+                    >
+                      <IconMailCheck size={13} className="text-sky-600" />
+                    </Tooltip>
+                  )}
+                </Group>
               )}
 
               {/* Delivery Date and Assigned Users - Justified */}
@@ -371,9 +429,13 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
                           position="top"
                           withArrow
                         >
-                          <Avatar src={user.avatarUrl} size="xs" radius="xl">
-                            {!user.avatarUrl && getInitials(user.name)}
-                          </Avatar>
+                          <UserAvatar
+                            avatarUrl={user.avatarUrl}
+                            name={user.name}
+                            email={user.email}
+                            size="xs"
+                            radius="xl"
+                          />
                         </Tooltip>
                       ))}
                       {card.assignedTo.length > 3 && (
@@ -466,6 +528,32 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
               {...cardForm.getInputProps("assignedTo")}
               comboboxProps={{ withinPortal: false }}
             />
+            <Select
+              label="Reviewer"
+              placeholder="Select reviewer"
+              data={memberOptions}
+              clearable
+              searchable
+              {...cardForm.getInputProps("reviewerId")}
+              comboboxProps={{ withinPortal: false }}
+            />
+            {(card.reviewRequestedAt || card.reviewRequestEmailSentAt) && (
+              <>
+                <Divider />
+                <Stack gap={4}>
+                  {card.reviewRequestedAt && (
+                    <Text size="xs" c="dimmed">
+                      Review requested: {formatDate(card.reviewRequestedAt)}
+                    </Text>
+                  )}
+                  {card.reviewRequestEmailSentAt && (
+                    <Text size="xs" c="dimmed">
+                      Review email sent: {formatDate(card.reviewRequestEmailSentAt)}
+                    </Text>
+                  )}
+                </Stack>
+              </>
+            )}
             <Group justify="flex-end" mt="md">
               <Button variant="subtle" onClick={() => setEditModalOpen(false)}>
                 Cancel

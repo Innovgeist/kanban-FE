@@ -35,16 +35,17 @@ export function AuthCallbackPage() {
         return;
       }
 
-      setTokens(accessToken, refreshToken);
-      await new Promise((r) => setTimeout(r, 50));
       try {
+        setTokens(accessToken, refreshToken);
         await initialize();
+        window.location.replace("/projects");
       } catch {
-        await new Promise((r) => setTimeout(r, 150));
-        await initialize();
+        setStatus("error");
+        setErrorMessage("Unable to finish authentication. Please try again.");
+        setTimeout(() => {
+          navigate("/login?error=auth_callback_failed", { replace: true });
+        }, 2000);
       }
-
-window.location.replace("/projects");
     })();
   }, [searchParams, navigate, initialize]);
 

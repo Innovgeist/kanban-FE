@@ -61,6 +61,7 @@ export function KanbanColumn({
     null,
   );
   const [newCardAssignedTo, setNewCardAssignedTo] = useState<string[]>([]);
+  const [newCardReviewerId, setNewCardReviewerId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -144,12 +145,14 @@ export function KanbanColumn({
           : undefined,
         assignedTo:
           newCardAssignedTo.length > 0 ? newCardAssignedTo : undefined,
+        reviewerId: newCardReviewerId || undefined,
       });
       setNewCardTitle("");
       setNewCardDescription("");
       setNewCardPriority("MEDIUM");
       setNewCardDeliveryDate(null);
       setNewCardAssignedTo([]);
+      setNewCardReviewerId(null);
       setIsAddingCard(false);
     } catch (err) {
       // Error handled in store
@@ -416,6 +419,17 @@ export function KanbanColumn({
            styles={{ dropdown: { zIndex: 999999 } }}
 
           />
+          <Select
+            placeholder="Reviewer (optional)"
+            size="sm"
+            data={memberOptions}
+            value={newCardReviewerId}
+            onChange={setNewCardReviewerId}
+            clearable
+            searchable
+            comboboxProps={{ withinPortal: true }}
+            styles={{ dropdown: { zIndex: 999999 } }}
+          />
           <Group gap="xs">
             <Button
               size="xs"
@@ -436,6 +450,7 @@ export function KanbanColumn({
                 setNewCardPriority("MEDIUM");
                 setNewCardDeliveryDate(null);
                 setNewCardAssignedTo([]);
+                setNewCardReviewerId(null);
               }}
             >
               <IconX size={16} />

@@ -8,7 +8,6 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
 
-  // Actions
   login: (data: LoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
@@ -21,7 +20,6 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   isLoading: true,
   error: null,
-
 
   login: async (data: LoginRequest) => {
     set({ isLoading: true, error: null });
@@ -38,8 +36,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         'Login failed. Please try again.';
       set({ error: errorMessage, isLoading: false });
       throw error;
-    } finally{
-      set({isLoading:false});
+    } finally {
+      set({ isLoading: false });
     }
   },
 
@@ -58,8 +56,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         'Registration failed. Please try again.';
       set({ error: errorMessage, isLoading: false });
       throw error;
-    }finally{
-      set({isLoading:false});
+    } finally {
+      set({ isLoading: false });
     }
   },
 
@@ -67,65 +65,45 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       await authApi.logout();
     } catch {
-      // Ignore logout errors - we still want to clear local state
+      // Ignore logout errors. We still want to clear local state.
     } finally {
       clearTokens();
-      set({ user: null, isAuthenticated: false ,isLoading:false});
+      set({ user: null, isAuthenticated: false, isLoading: false });
     }
   },
-initialize: async () => {
-  
-  set({ isLoading: true, error: null });
-  const { accessToken, refreshToken } = getTokens();
-  if (!accessToken && !refreshToken) {
-    set({ user: null, isAuthenticated: false, isLoading: false });
-    return;
-  }
 
-  const loadMe = async () => {
-    const meRes = await authApi.me(); // ✅ /auth/me
-    if (meRes.success) {
+  initialize: async () => {
+    set({ isLoading: true, error: null });
+
+    const { accessToken, refreshToken } = getTokens();
+    if (!accessToken && !refreshToken) {
+      set({ user: null, isAuthenticated: false, isLoading: false });
+      return;
+    }
+
+    try {
+      // Keep startup to a single /auth/me request. The axios interceptor
+      // already refreshes an expired access token and retries once.
+      const meRes = await authApi.me();
+
+      if (!meRes.success) {
+        throw new Error('Failed to load authenticated user');
+      }
+
       set({
-        user: meRes.data.user, // ✅ includes avatarUrl
-        isAuthenticated: true
+        user: meRes.data.user,
+        isAuthenticated: true,
+        isLoading: false,
       });
-      return true;
+    } catch {
+      clearTokens();
+      set({
+        user: null,
+        isAuthenticated: false,
+        isLoading: false,
+      });
     }
-    return false;
-  };
-
-  try {
-    // Try /me using current access token
-    if (accessToken) {
-      try {
-        const ok = await loadMe();
-        if (ok) return;
-      } catch {
-        // access token might be expired -> refresh below
-      }
-    }
-
-    // Refresh then call /me
-    if (refreshToken) {
-      const refreshRes = await authApi.refresh(refreshToken);
-      if (refreshRes.success) {
-        setTokens(refreshRes.data.accessToken, refreshToken);
-        await loadMe();
-        return;
-      }
-    }
-
-    clearTokens();
-    set({ user: null, isAuthenticated: false, isLoading: false });
-  } catch {
-    clearTokens();
-    set({ user: null, isAuthenticated: false, isLoading: false });
-  }
-  finally{
-    set({isLoading:false})
-  }
-},
-
+  },
 
   clearError: () => set({ error: null }),
 }));
