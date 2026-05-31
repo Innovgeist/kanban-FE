@@ -33,6 +33,7 @@ import type { Card, CardPriority } from "../../types";
 import { useBoardStore, useProjectStore } from "../../store";
 import { notifications } from "@mantine/notifications";
 import { UserAvatar } from "../common/UserAvatar";
+import { CardDetailsModal } from "./CardDetailsModal";
 
 interface KanbanCardProps {
   card: Card;
@@ -40,6 +41,7 @@ interface KanbanCardProps {
 }
 
 export function KanbanCard({ card, isDragging }: KanbanCardProps) {
+  const [viewModalOpen, setViewModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -242,6 +244,7 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
             }}
           >
             <MantineCard
+              onDoubleClick={() => setViewModalOpen(true)}
               ref={setNodeRef}
               style={style}
               withBorder
@@ -469,6 +472,19 @@ export function KanbanCard({ card, isDragging }: KanbanCardProps) {
           </div>
         </HoverCard.Target>
       </HoverCard>
+      <CardDetailsModal
+  opened={viewModalOpen}
+  onClose={() => setViewModalOpen(false)}
+  card={card}
+  onEdit={() => {
+    setViewModalOpen(false);
+    setEditModalOpen(true);
+  }}
+  onDelete={() => {
+    setViewModalOpen(false);
+    setDeleteModalOpen(true);
+  }}
+/>
 
       {/* Edit Card Modal */}
       <Modal

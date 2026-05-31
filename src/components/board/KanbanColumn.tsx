@@ -214,7 +214,7 @@ export function KanbanColumn({
       withBorder
       radius="md"
       p="sm"
-      className="min-w-[300px] max-w-[300px] flex flex-col max-h-[calc(100vh-200px)]"
+      className="min-w-[300px] max-w-[300px] flex "
     >
       {/* Column Header */}
       <Group
@@ -325,44 +325,51 @@ export function KanbanColumn({
       </Group>
 
       {/* Cards Container */}
-      <div
-        ref={setDroppableRef}
-        className="flex-1 overflow-y-auto min-h-[100px]"
-        style={{overflowY:'auto',
-          overflowX:'visible',
-          paddingBottom:isAddingCard ? 230:64,
-        }}
-      >
-        <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
-          {visibleCards.map((card) => (
-            <KanbanCard key={card._id} card={card} />
-          ))}
-        </SortableContext>
+      {!isAddingCard && (
+  <div
+    ref={setDroppableRef}
+    className="flex flex-col"
+  >
+    <SortableContext
+      items={cardIds}
+      strategy={verticalListSortingStrategy}
+    >
+      {visibleCards.map((card) => (
+        <KanbanCard key={card._id} card={card} />
+      ))}
+    </SortableContext>
 
-        {cards.length === 0 && !isAddingCard && (
-          <div className="flex items-center justify-center h-[80px] border-2 border-dashed border-gray-300 rounded-lg">
-            <Text size="sm" c="dimmed">
-              Drop cards here
-            </Text>
-          </div>
-        )}
+    {cards.length === 0 && (
+      <div className="flex items-center justify-center h-[80px] border-2 border-dashed border-gray-300 rounded-lg">
+        <Text size="sm" c="dimmed">
+          Drop cards here
+        </Text>
       </div>
+    )}
+  </div>
+)}
 
       {/* Add Card Section */}
       <div
   style={{
-    position: "absolute",
-    left:0,
-    right:0,
-    bottom: 0,
-    zIndex: 1,
-    background: column.color || "#f3f4f6",
-    padding:8,
-    borderTop:'1px solid rgba(0,0,0,0.08)'
+    flex:1,
+    overflowY: 'auto',
+    backgroundColor:column.color || "#f3f4f6",
   }}
 >    
       {isAddingCard ? (
-        <Stack gap="xs">
+        <Stack gap="xs"
+          style={{
+            padding: "8px",
+            absolute: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: column.color || "#f3f4f6",
+            zIndex: 10,
+            
+          }}
+        >
           <TextInput
             placeholder="Card title"
             value={newCardTitle}
